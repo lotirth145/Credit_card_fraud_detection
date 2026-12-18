@@ -8,7 +8,7 @@
       <small class="text-muted">Pending rows to train: <strong>{{ untrained_count }}</strong></small>
     </div>
 
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
       <a href="{% url 'transactions:add_transaction' %}" class="btn btn-outline-secondary">+ Add in Form</a>
 
       <form method="post" action="{% url 'transactions:train_model' %}">
@@ -21,6 +21,14 @@
       <a href="{% url 'predictions:predict_transaction' %}" class="btn btn-primary">
         Predict &rarr;
       </a>
+
+      <form method="post" action="{% url 'transactions:delete_all_transactions' %}"
+          onsubmit="return confirm('Delete all of your transaction records? Saved card accounts will be kept.');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger">
+        Delete All Transactions
+        </button>
+      </form>
     </div>
   </div>
 

@@ -191,6 +191,21 @@ def delete_prediction_view(request, pk):
 
 @login_required
 @require_POST
+def delete_all_predictions_view(request):
+    deleted_count, _ = TransactionPrediction.objects.filter(
+        user=request.user
+    ).delete()
+
+    if deleted_count:
+        messages.success(request, f"Deleted {deleted_count} prediction record(s).")
+    else:
+        messages.info(request, "There were no prediction records to delete.")
+
+    return redirect("predictions:history")
+
+
+@login_required
+@require_POST
 def predict_csv_view(request):
     csv_file = request.FILES.get("csv_file")
     if not csv_file:

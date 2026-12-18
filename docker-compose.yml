@@ -13,7 +13,7 @@ services:
       - ./artifacts:/app/artifacts
       - ./ml_engine:/app/ml_engine
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/openapi.json')"]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -29,6 +29,7 @@ services:
     environment:
       - FASTAPI_URL=http://fastapi:8001
       - FRAUD_API_KEY=${FRAUD_API_KEY}
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
     volumes:
       - ./django_app:/app/django_app
       - ./artifacts:/app/artifacts

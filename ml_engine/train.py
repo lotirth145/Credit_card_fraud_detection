@@ -190,3 +190,4 @@ def retrain_autoencoder_with_new_data(new_records: list[dict]) -> dict:
         "threshold": round(global_threshold, 6),
     }
 
+# add one more feature called delete all data from both prediction and transaction tabel

@@ -55,10 +55,10 @@ Credit_card_fraud_detection/
 2. **Configure environment variables:**
    Create a `.env` file in the root directory (based on `.env.example`) and add your secret keys:
    ```env
-   SECRET_KEY=your-django-secret-key
+   DJANGO_SECRET_KEY=your-django-secret-key
    DEBUG=False
    ALLOWED_HOSTS=localhost,127.0.0.1
-   API_KEY=your-shared-fastapi-key
+   FRAUD_API_KEY=your-shared-fastapi-key
    FASTAPI_URL=http://fastapi_service:8001
    ```
 
@@ -78,8 +78,8 @@ Credit_card_fraud_detection/
 
 Once the containers are running, access the services in your browser:
 
-* **Django Web Dashboard:** `http://127.0.0`
-* **FastAPI Interactive Docs (Swagger UI):** `http://127.0.0`
+* **Django Web Dashboard:** `http://127.0.0.1:8000`
+* **FastAPI Interactive Docs (Swagger UI):** `http://127.0.0.1:8001/docs`
 
 ### Basic Workflow
 1. Register or log in to an account on the Django dashboard.

@@ -7,10 +7,18 @@
     <h2 class="mb-4">Prediction History</h2>
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-        
-        <a href="{% url 'predictions:export_csv' %}" class="btn btn-outline-success">
-            Export History (CSV)
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{% url 'predictions:export_csv' %}" class="btn btn-outline-success">
+                Export History (CSV)
+            </a>
+            <form method="post" action="{% url 'predictions:delete_all' %}"
+                  onsubmit="return confirm('Delete all of your prediction history? This cannot be undone.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger">
+                    Delete All Predictions
+                </button>
+            </form>
+        </div>
     </div>
 
 

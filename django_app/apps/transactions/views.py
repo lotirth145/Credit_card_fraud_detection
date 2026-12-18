@@ -138,6 +138,19 @@ def delete_transaction_view(request, pk):
 
 @login_required
 @require_POST
+def delete_all_transactions_view(request):
+    deleted_count, _ = Transaction.objects.filter(user=request.user).delete()
+
+    if deleted_count:
+        messages.success(request, f"Deleted {deleted_count} transaction record(s).")
+    else:
+        messages.info(request, "There were no transaction records to delete.")
+
+    return redirect("transactions:new_accounts")
+
+
+@login_required
+@require_POST
 def upload_training_csv_view(request):
     csv_file = request.FILES.get("csv_file")
     if not csv_file:

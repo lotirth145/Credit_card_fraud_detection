@@ -12,6 +12,7 @@ urlpatterns = [
     path("history/",views.prediction_history_view,name="history"),
 
     path("delete/<int:pk>/",views.delete_prediction_view,name="delete"),
+    path("history/delete-all/", views.delete_all_predictions_view, name="delete_all"),
 
     path("predict-csv/", views.predict_csv_view, name="predict_csv"),
 
