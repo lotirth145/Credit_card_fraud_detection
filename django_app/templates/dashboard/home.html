@@ -1,0 +1,58 @@
+
+{% extends 'base.html' %}
+
+{% block title %}
+Dashboard | Credit Fraud Detection
+{% endblock %}
+
+{% block content %}
+
+<h2>Dashboard</h2>
+
+<p class="text-muted">
+    Monitor transactions and fraud detection activities.
+</p>
+
+<div class="row mt-4">
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6>Total Transactions</h6>
+                <h2>{{ total_transactions }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6>Fraud Detected</h6>
+                <h2>{{ fraud_count }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6>Normal Transactions</h6>
+                <h2>{{ normal_count }}</h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card shadow-sm mt-3">
+    <div class="card-body">
+        <h5>System Overview</h5>
+        <p class="text-muted">
+            Your fraud detection monitoring dashboard
+            will display transaction analytics here.
+        </p>
+    </div>
+</div>
+
+{% endblock %}
+

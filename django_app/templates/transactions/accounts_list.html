@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h4 class="mb-0">New Accounts & Transaction Data</h4>
+      <small class="text-muted">Pending rows to train: <strong>{{ untrained_count }}</strong></small>
+    </div>
+
+    <div class="d-flex gap-2">
+      <a href="{% url 'transactions:add_transaction' %}" class="btn btn-outline-secondary">+ Add in Form</a>
+
+      <form method="post" action="{% url 'transactions:train_model' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success">
+          Train Model (Old + New Data)
+        </button>
+      </form>
+
+      <a href="{% url 'predictions:predict_transaction' %}" class="btn btn-primary">
+        Predict &rarr;
+      </a>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form method="post" action="{% url 'transactions:upload_training_csv' %}" enctype="multipart/form-data" class="row g-2 align-items-center">
+      {% csrf_token %}
+      <div class="col-md-8">
+        <input type="file" name="csv_file" accept=".csv" class="form-control" required>
+      </div>
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-dark w-100">Upload CSV & Train Model</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+  <div class="card shadow-sm">
+    <div class="card-body table-responsive">
+      <table class="table table-bordered table-striped table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>Account No</th>
+            <th>Age</th>
+            <th>Amount</th>
+            <th>Hour</th>
+            <th>Merchant Category</th>
+            <th>Foreign</th>
+            <th>Location Mismatch</th>
+            <th>Device Trust</th>
+            <th>Velocity (24h)</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tx in transactions %}
+          <tr>
+            <td><strong>{{ tx.account.account_no }}</strong></td>
+            <td>{{ tx.account.cardholder_age }}</td>
+            <td>{{ tx.amount }}</td>
+            <td>{{ tx.transaction_hour }}</td>
+            <td>{{ tx.merchant_category|title }}</td>
+            <td>{% if tx.foreign_transaction %}Yes{% else %}No{% endif %}</td>
+            <td>{% if tx.location_mismatch %}Yes{% else %}No{% endif %}</td>
+            <td>{{ tx.device_trust_score }}</td>
+            <td>{{ tx.velocity_last_24h }}</td>
+            <td>
+              {% if tx.is_used_for_training %}
+                <span class="badge bg-success">Trained</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">Not Trained</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="post" action="{% url 'transactions:delete_transaction' tx.pk %}" onsubmit="return confirm('Delete this record?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+
+                
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="11" class="text-center text-muted py-4">
+              No account or transaction data created yet. Use <strong>Transactions</strong> to add data.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

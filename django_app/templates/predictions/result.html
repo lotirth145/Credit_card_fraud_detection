@@ -1,0 +1,72 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Prediction Result</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/prediction.css' %}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Transaction Analysis Result</h1>
+
+    <div class="result-card">
+
+        <h2>Prediction Summary</h2>
+
+        <p>
+            <strong>Ratio Anomaly:</strong>
+            {% if result.ratio_anomaly %}
+                <span class="danger">Detected</span>
+            {% else %}
+                <span class="success">Not Detected</span>
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>Encoder Anomaly:</strong>
+            {% if result.autoencoder_anomaly %}
+                <span class="danger">Detected</span>
+            {% else %}
+                <span class="success">Not Detected</span>
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>Threshold Value:</strong>
+            {{ result.anomaly_threshold|floatformat:6 }}
+        </p>
+
+        <p>
+            <strong>Fraud or Not:</strong>
+            {% if result.fraud_detected %}
+                <span class="danger">Fraud</span>
+            {% else %}
+                <span class="success">Not Fraud</span>
+            {% endif %}
+        </p>
+
+    </div>
+
+    <a href="{% url 'predictions:predict_transaction' %}">
+        Analyze Another Transaction
+    </a>
+
+    <br><br>
+
+    <a href="/">Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

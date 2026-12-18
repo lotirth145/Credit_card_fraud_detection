@@ -1,0 +1,38 @@
+services:
+  fastapi:
+    build:
+      context: .
+      dockerfile: fastapi_service/Dockerfile
+    container_name: credit_fraud_fastapi
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      - FRAUD_API_KEY=${FRAUD_API_KEY}
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./ml_engine:/app/ml_engine
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  django:
+    build:
+      context: .
+      dockerfile: django_app/Dockerfile
+    container_name: credit_fraud_django
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - FASTAPI_URL=http://fastapi:8001
+      - FRAUD_API_KEY=${FRAUD_API_KEY}
+    volumes:
+      - ./django_app:/app/django_app
+      - ./artifacts:/app/artifacts
+      - ./ml_engine:/app/ml_engine
+    depends_on:
+      fastapi:
+        condition: service_healthy

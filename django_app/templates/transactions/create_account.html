@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-5">
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <h5 class="mb-0">Create New Card Account</h5>
+        </div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary w-100">Create Account</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-7">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Registered Accounts</h5>
+          <a href="{% url 'transactions:add_transaction' %}" class="btn btn-sm btn-outline-primary">Add Transaction &rarr;</a>
+        </div>
+        <div class="card-body table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th>Account No</th>
+                <th>Holder Name</th>
+                <th>Age</th>
+                <th>Credit Limit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for acc in accounts %}
+              <tr>
+                <td><strong>{{ acc.account_no }}</strong></td>
+                <td>{{ acc.account_holder_name }}</td>
+                <td>{{ acc.cardholder_age }}</td>
+                <td>{{ acc.credit_limit }}</td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-muted text-center">No card accounts created yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

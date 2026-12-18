@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Batch CSV Prediction Results</h3>
+    <a href="{% url 'predictions:history' %}" class="btn btn-primary">View Full History &rarr;</a>
+  </div>
+
+  <div class="alert alert-info">
+    Processed: <strong>{{ batch.total_processed }}</strong> |
+    Fraud: <strong class="text-danger">{{ batch.fraud_count }}</strong> |
+    Not Fraud: <strong class="text-success">{{ batch.not_fraud_count }}</strong>
+  </div>
+
+  {% if batch.errors %}
+  <div class="alert alert-warning">
+    <strong>Skipped Rows:</strong>
+    <ul class="mb-0">
+      {% for err in batch.errors %}
+        <li>Row {{ err.row }} ({{ err.account_no }}): {{ err.error }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="card shadow-sm">
+    <div class="card-body table-responsive">
+      <table class="table table-bordered table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>Account No</th>
+            <th>Amount</th>
+            <th>Category</th>
+            <th>Ratio Anomaly</th>
+            <th>Autoencoder Anomaly</th>
+            <th>Recon Error</th>
+            <th>Threshold</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in batch.results %}
+          <tr>
+            <td><strong>{{ item.account_no }}</strong></td>
+            <td>₹{{ item.amount }}</td>
+            <td>{{ item.merchant_category }}</td>
+            <td>{{ item.ratio_anomaly }}</td>
+            <td>{{ item.autoencoder_anomaly }}</td>
+            <td>{{ item.reconstruction_error|floatformat:6 }}</td>
+            <td>{{ item.anomaly_threshold|floatformat:6 }}</td>
+            <td>
+              {% if item.fraud_detected %}
+                <span class="badge bg-danger">Fraud</span>
+              {% else %}
+                <span class="badge bg-success">Not Fraud</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

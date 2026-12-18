@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 680px;">
+  <div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Add New Transaction</h5>
+      <a href="{% url 'transactions:new_accounts' %}" class="btn btn-sm btn-outline-primary">View New Accounts & Train &rarr;</a>
+
+
+    </div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <h6 class="text-muted mb-2">1. Account Selection (Existing or New)</h6>
+        <div class="mb-3">
+          <label class="form-label">Select Existing Account</label>
+          {{ form.existing_account }}
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label class="form-label">Or New Account No</label>
+            {{ form.new_account_no }}
+          </div>
+          
+          <div class="col-md-3">
+            <label class="form-label">Age</label>
+            {{ form.cardholder_age }}
+          </div>
+        </div>
+
+        <hr>
+        <h6 class="text-muted mb-2">2. Transaction Details</h6>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Amount</label>
+            {{ form.amount }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Transaction Hour (0–23)</label>
+            {{ form.transaction_hour }}
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label class="form-label">Merchant Category</label>
+            {{ form.merchant_category }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Device Trust Score (0–100)</label>
+            {{ form.device_trust_score }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Velocity Last 24h</label>
+            {{ form.velocity_last_24h }}
+          </div>
+        </div>
+
+        <div class="d-flex gap-4 mb-4">
+          <div class="form-check">
+            {{ form.foreign_transaction }}
+            <label class="form-check-label">Foreign Transaction</label>
+          </div>
+          <div class="form-check">
+            {{ form.location_mismatch }}
+            <label class="form-check-label">Location Mismatch</label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Save Transaction Data</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
