@@ -81,5 +81,3 @@ class TransactionPredictionForm(forms.Form):
         self.fields["merchant_category"].choices = [
             ("", "Select Merchant Category")
         ] + [(category, category) for category in merchant_options]
-
-# remove test.py code from all folder and makesure bbecause of that it cant disturb my running django app
