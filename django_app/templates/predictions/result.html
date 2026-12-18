@@ -1,4 +1,3 @@
-
 {% load static %}
 
 <!DOCTYPE html>
@@ -10,63 +9,79 @@
 
     <title>Prediction Result</title>
 
-    <link rel="stylesheet"
-          href="{% static 'css/prediction.css' %}">
+    <link rel="stylesheet" href="{% static 'css/prediction.css' %}">
 </head>
 
 <body>
 
-<div class="container">
+    <div class="container">
 
-    <h1>Transaction Analysis Result</h1>
+        <h1>Transaction Analysis Result</h1>
 
-    <div class="result-card">
+        <div class="result-card">
 
-        <h2>Prediction Summary</h2>
+            <h2>Prediction Summary</h2>
 
-        <p>
-            <strong>Ratio Anomaly:</strong>
-            {% if result.ratio_anomaly %}
+            <p>
+                <strong>Ratio Anomaly:</strong>
+                {% if result.ratio_anomaly %}
                 <span class="danger">Detected</span>
-            {% else %}
+                {% else %}
                 <span class="success">Not Detected</span>
-            {% endif %}
-        </p>
+                {% endif %}
+            </p>
 
-        <p>
-            <strong>Encoder Anomaly:</strong>
-            {% if result.autoencoder_anomaly %}
+            <p>
+                <strong>Encoder Anomaly:</strong>
+                {% if result.autoencoder_anomaly %}
                 <span class="danger">Detected</span>
-            {% else %}
+                {% else %}
                 <span class="success">Not Detected</span>
+                {% endif %}
+            </p>
+
+            <p>
+                <strong>Risk Level:</strong> {{ result.risk_level }}
+            </p>
+
+            {% if result.top_risk_factors %}
+            <p>
+                <strong>Top Contributing Risk Factors:</strong><br>
+                {% for item in result.top_risk_factors %}
+                <span class="badge bg-warning text-dark me-1">
+                    {{ item.feature }} ({{ item.share_pct }}% of error)
+                </span>
+                {% endfor %}
+            </p>
             {% endif %}
-        </p>
 
-        <p>
-            <strong>Threshold Value:</strong>
-            {{ result.anomaly_threshold|floatformat:6 }}
-        </p>
 
-        <p>
-            <strong>Fraud or Not:</strong>
-            {% if result.fraud_detected %}
+            <p>
+                <strong>Threshold Value:</strong>
+                {{ result.anomaly_threshold|floatformat:6 }}
+            </p>
+
+            <p>
+                <strong>Fraud or Not:</strong>
+                {% if result.fraud_detected %}
                 <span class="danger">Fraud</span>
-            {% else %}
+                {% else %}
                 <span class="success">Not Fraud</span>
-            {% endif %}
-        </p>
+                {% endif %}
+            </p>
+
+        </div>
+
+        <a href="{% url 'predictions:predict_transaction' %}">
+            Analyze Another Transaction
+        </a>
+
+        <br><br>
+
+        <a href="/">Back to Dashboard</a>
 
     </div>
 
-    <a href="{% url 'predictions:predict_transaction' %}">
-        Analyze Another Transaction
-    </a>
-
-    <br><br>
-
-    <a href="/">Back to Dashboard</a>
-
-</div>
-
 </body>
+
 </html>

@@ -12,8 +12,45 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 import sys
+import os
+
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR.parent / ".env")
+
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("DJANGO_SECRET_KEY is missing from environment variables or .env file.")
+
+DEBUG = os.getenv("DEBUG", "False").lower() == "true"
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+    if host.strip()
+]
+
+
+MAX_CSV_BYTES = int(os.getenv("MAX_CSV_SIZE_MB", "5")) * 1024 * 1024
+DATA_UPLOAD_MAX_MEMORY_SIZE = MAX_CSV_BYTES
+FILE_UPLOAD_MAX_MEMORY_SIZE = MAX_CSV_BYTES
+
+FASTAPI_URL = os.getenv("FASTAPI_URL", "http://127.0.0.1:8001")
+FRAUD_API_KEY = os.getenv("FRAUD_API_KEY", "")
+
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {"class": "logging.StreamHandler"},
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
+    },
+}
+
 
 PROJECT_ROOT = BASE_DIR.parent
 

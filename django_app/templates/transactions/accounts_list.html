@@ -58,6 +58,12 @@
           </tr>
         </thead>
         <tbody>
+
+          <a href="{% url 'predictions:sample_csv' %}" class="btn btn-sm btn-outline-info">
+            Download Sample CSV Template
+          </a>
+
+
           {% for tx in transactions %}
           <tr>
             <td><strong>{{ tx.account.account_no }}</strong></td>

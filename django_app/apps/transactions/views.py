@@ -2,6 +2,10 @@ from django.shortcuts import render, redirect,get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.contrib import messages
+import logging
+import requests
+from django.conf import settings
+from django.db import DatabaseError, transaction
 
 from ml_engine.train import retrain_autoencoder_with_new_data
 from .models import CardAccount, Transaction
@@ -10,6 +14,17 @@ import os
 import requests
 
 FASTAPI_URL = os.getenv("FASTAPI_URL", "http://127.0.0.1:8001")
+
+logger = logging.getLogger(__name__)
+
+def _api_headers():
+    return {"X-API-Key": settings.FRAUD_API_KEY}
+
+def _extract_api_error(response) -> str:
+    try:
+        return response.json().get("detail", f"API returned status {response.status_code}.")
+    except ValueError:
+        return f"API returned unexpected status {response.status_code}."
 
 @login_required
 def add_transaction_view(request):
@@ -76,6 +91,7 @@ def train_model_view(request):
         response = requests.post(
             f"{FASTAPI_URL}/train",
             json={"new_records": new_records},
+            headers=_api_headers(),
             timeout=120,
         )
 
@@ -132,6 +148,7 @@ def upload_training_csv_view(request):
         response = requests.post(
             f"{FASTAPI_URL}/train-csv",
             files={"file": (csv_file.name, csv_file.read(), "text/csv")},
+            headers=_api_headers(),
             timeout=120,
         )
         if response.status_code != 200:
@@ -139,38 +156,39 @@ def upload_training_csv_view(request):
             return redirect("transactions:new_accounts")
 
         payload = response.json()
-        stats = payload["details"]
-        records = payload["parsed_records"]
+        records = payload.get("parsed_records", [])
 
-        
-        for rec in records:
-            acc, _ = CardAccount.objects.get_or_create(
-                account_no=str(rec["account_no"]).strip(),
-                defaults={
-                    "user": request.user,
-                    "cardholder_age": int(rec["cardholder_age"]),
-                },
-            )
-            Transaction.objects.create(
-                user=request.user,
-                account=acc,
-                amount=rec["amount"],
-                transaction_hour=int(rec["transaction_hour"]),
-                merchant_category=str(rec["merchant_category"]),
-                foreign_transaction=bool(int(rec["foreign_transaction"])),
-                location_mismatch=bool(int(rec["location_mismatch"])),
-                device_trust_score=float(rec["device_trust_score"]),
-                velocity_last_24h=int(rec["velocity_last_24h"]),
-                is_used_for_training=True,
-            )
+        with transaction.atomic():
+            for rec in records:
+                acc, _ = CardAccount.objects.get_or_create(
+                    account_no=str(rec["account_no"]).strip(),
+                    defaults={
+                        "user": request.user,
+                        "cardholder_age": int(rec["cardholder_age"]),
+                    },
+                )
+                Transaction.objects.create(
+                    user=request.user,
+                    account=acc,
+                    amount=rec["amount"],
+                    transaction_hour=int(rec["transaction_hour"]),
+                    merchant_category=str(rec["merchant_category"]),
+                    foreign_transaction=bool(int(rec["foreign_transaction"])),
+                    location_mismatch=bool(int(rec["location_mismatch"])),
+                    device_trust_score=float(rec["device_trust_score"]),
+                    velocity_last_24h=int(rec["velocity_last_24h"]),
+                    is_used_for_training=True,
+                )
 
-        messages.success(
+        messages.info(
             request,
-            f"CSV uploaded & model retrained on {stats['total_rows']} total rows ({stats['new_rows']} from CSV). "
-            f"New threshold: {stats['threshold']}."
+            payload.get("message", f"Uploaded {len(records)} rows and started background training."),
         )
+
     except requests.RequestException:
         messages.error(request, "Could not connect to FastAPI on port 8001.")
 
     return redirect("transactions:new_accounts")
+
+
 

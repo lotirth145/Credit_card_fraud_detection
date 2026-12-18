@@ -194,6 +194,46 @@ def predict_transaction(
         np.mean(np.square(transformed - reconstruction), axis=1)[0]
     )
 
+    
+    sq_errors = np.square(transformed - reconstruction)[0]
+    total_sq_error = float(np.sum(sq_errors)) or 1.0
+
+    try:
+        raw_names = preprocessor.get_feature_names_out()
+    except Exception:
+        raw_names = [f"feature_{i}" for i in range(len(sq_errors))]
+
+    
+    feature_contributions = {}
+    for raw_name, err in zip(raw_names, sq_errors):
+        clean_name = (
+            raw_name.replace("numeric__", "")
+            .replace("categorical__", "")
+        )
+        if clean_name.startswith("merchant_category_"):
+            clean_name = "Merchant Category"
+        else:
+            clean_name = clean_name.replace("_", " ").title()
+
+        feature_contributions[clean_name] = feature_contributions.get(clean_name, 0.0) + float(err)
+
+    ranked_factors = sorted(
+        feature_contributions.items(),
+        key=lambda item: item[1],
+        reverse=True,
+    )
+
+    top_risk_factors = [
+        {
+            "feature": name,
+            "error": round(err, 6),
+            "share_pct": round((err / total_sq_error) * 100, 1),
+        }
+        for name, err in ranked_factors[:3]
+        if (err / total_sq_error) >= 0.15
+    ]
+
+
     autoencoder_anomaly = bool(reconstruction_error > autoencoder_threshold)
     fraud_detected = bool(ratio_anomaly or autoencoder_anomaly)
     risk_level = get_risk_level(ratio_anomaly, autoencoder_anomaly)

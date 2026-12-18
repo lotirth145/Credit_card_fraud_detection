@@ -15,5 +15,11 @@ urlpatterns = [
 
     path("predict-csv/", views.predict_csv_view, name="predict_csv"),
 
+    path("sample-csv/", views.download_sample_csv_view, name="sample_csv"),
+    path("export-csv/", views.export_predictions_csv_view, name="export_csv"),
+    
+
+
+
 
 ]

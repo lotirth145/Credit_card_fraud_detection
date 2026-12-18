@@ -9,6 +9,7 @@ urlpatterns = [
     path("train/", views.train_model_view, name="train_model"),
     path("delete/<int:pk>/", views.delete_transaction_view, name="delete_transaction"),
     path("upload-csv/", views.upload_training_csv_view, name="upload_training_csv"),
+    
 
 ]
 

@@ -19,6 +19,15 @@
 
         <h1>Credit Card Fraud Detection</h1>
 
+        {% if messages %}
+        {% for message in messages %}
+        <div class="error" style="margin-bottom: 12px;">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+
         <p class="subtitle">
             Enter transaction details to evaluate potential fraud.
         </p>
@@ -73,6 +82,11 @@
             </div>
             <button type="submit">Upload & Analyze CSV</button>
         </form>
+
+        <a href="{% url 'predictions:sample_csv' %}" class="btn btn-sm btn-outline-info">
+            Download Sample CSV Template
+        </a>
+
 
 
         <a href="/">Back to Dashboard</a>

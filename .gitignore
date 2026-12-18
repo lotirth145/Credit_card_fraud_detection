@@ -1,0 +1,16 @@
+﻿# Secrets & local environment
+.env
+*.env.local
+
+# Virtual environment & Python cache
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Temporary test files & logs
+oversized_test_*.csv
+*.log
+.DS_Store
+Thumbs.db

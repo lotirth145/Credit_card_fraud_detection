@@ -4,6 +4,11 @@ from django.core.paginator import Paginator
 from django.db.models import Q, Count
 from django.views.decorators.http import require_POST
 from django.contrib import messages
+from django.http import HttpResponse
+from django.conf import settings
+import logging
+import csv
+from django.db import DatabaseError
 
 from .forms import TransactionPredictionForm
 from .models import TransactionPrediction
@@ -13,6 +18,11 @@ import os
 import requests
 
 FASTAPI_URL = os.getenv("FASTAPI_URL", "http://127.0.0.1:8001")
+
+logger = logging.getLogger(__name__)
+
+def _api_headers():
+    return {"X-API-Key": settings.FRAUD_API_KEY}
 
 @login_required
 def predict_transaction_view(request):
@@ -189,10 +199,11 @@ def predict_csv_view(request):
 
     try:
         response = requests.post(
-            f"{FASTAPI_URL}/predict-csv",
-            files={"file": (csv_file.name, csv_file.read(), "text/csv")},
-            timeout=60,
-        )
+        f"{settings.FASTAPI_URL}/predict-csv",
+        files={"file": (csv_file.name, csv_file.read(), "text/csv")},
+        headers=_api_headers(),
+        timeout=60,
+    )
         if response.status_code != 200:
             messages.error(request, response.json().get("detail", "Batch CSV prediction failed."))
             return redirect("predictions:predict_transaction")
@@ -224,3 +235,63 @@ def predict_csv_view(request):
     except requests.RequestException:
         messages.error(request, "Could not connect to FastAPI on port 8001.")
         return redirect("predictions:predict_transaction")
+
+@login_required
+def download_sample_csv_view(request):
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = 'attachment; filename="sample_fraud_transactions.csv"'
+    writer = csv.writer(response)
+    writer.writerow([
+        "account_no", "amount", "transaction_hour", "merchant_category",
+        "foreign_transaction", "location_mismatch", "device_trust_score",
+        "velocity_last_24h", "cardholder_age"
+    ])
+    writer.writerow(["ACC0901", 450, 14, "Grocery", 0, 0, 85, 1, 30])
+    writer.writerow(["ACC0901", 8500, 2, "Electronics", 1, 1, 12, 7, 30])
+    return response
+
+@login_required
+def export_predictions_csv_view(request):
+    predictions = TransactionPrediction.objects.filter(user=request.user).order_by("-created_at")
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = 'attachment; filename="prediction_history_report.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow([
+        "Account No",
+        "Amount",
+        "Hour",
+        "Merchant Category",
+        "Foreign",
+        "Location Mismatch",
+        "Device Trust",
+        "Velocity 24h",
+        "Ratio Anomaly",
+        "Autoencoder Anomaly",
+        "Reconstruction Error",
+        "Threshold",
+        "Final Result",
+        "Date",
+    ])
+
+    for p in predictions:
+        writer.writerow([
+            p.account_no,
+            p.amount,
+            p.transaction_hour,
+            p.merchant_category,
+            p.foreign_transaction,
+            p.location_mismatch,
+            p.device_trust_score,
+            p.velocity_last_24h,
+            p.ratio_anomaly,
+            p.autoencoder_anomaly,
+            round(p.reconstruction_error, 6) if p.reconstruction_error is not None else "",
+            round(p.anomaly_threshold, 6) if p.anomaly_threshold is not None else "",
+            p.final_result,
+            p.created_at.strftime("%Y-%m-%d %H:%M:%S") if p.created_at else "",
+        ])
+
+    return response
+
+
